@@ -482,15 +482,24 @@ class Heartbeat:
         self.write(stopped=True)
 
 
+def ai_label(name: str | None) -> str:
+    """'claude' -> 'Claude: ', put before each answer so it stands apart
+    from the question."""
+    name = to_ascii(str(name or "")).strip()
+    return (name[:1].upper() + name[1:] if name else "IA") + ": "
+
+
 def format_entry(entry: dict) -> str:
-    """A journal entry as calculator text (same look as the add-in's chat)."""
+    """A journal entry as calculator text (same look as the add-in's chat):
+    the question, a blank line, then 'Claude: ' and the answer."""
     kind = entry.get("kind")
     text = str(entry.get("text", ""))
     if kind == "q":
-        return "> " + to_ascii(text).replace("\n", " ").strip() + "\n"
+        return "> " + to_ascii(text).replace("\n", " ").strip() + "\n\n"
     if kind == "a":
         cleaner = CalcText()
-        return (cleaner.feed(text) + cleaner.flush()).strip() + "\n\n"
+        return (ai_label(entry.get("from")) +
+                (cleaner.feed(text) + cleaner.flush()).strip() + "\n\n")
     if kind == "err":
         return "[Erreur] " + to_ascii(text).strip() + "\n\n"
     if kind == "new":
@@ -1357,10 +1366,16 @@ class Bridge:
                 pending.clear()
                 last_send = time.time()
 
+        # The calc shows "> question" and a line break; a blank line and
+        # "Claude: " then set the answer apart (as format_entry does)
+        label = "\n" + ai_label(self.journal.me if self.journal else "claude")
+
         def on_text(delta: str) -> None:
+            nonlocal label
             written.append(delta)
             self.emit("a", delta)
-            push(cleaner.feed(delta))
+            push(label + cleaner.feed(delta))
+            label = ""
 
         # A new Claude session gets every injected text of this chat, an
         # ongoing one only those it has not seen yet
