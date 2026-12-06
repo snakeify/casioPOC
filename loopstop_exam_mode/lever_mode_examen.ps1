@@ -10,7 +10,8 @@
 #     1. cree le dossier _CIATMP1
 #     2. le supprime
 #     3. cree le dossier _CIATMP2
-#     4. le supprime (rangement)
+#     (et le LAISSE : c'est lui que la calc voit en debranchant)
+#   La LED d'examen s'eteint quand on debranche (ou ejecte) la calc.
 #   Il ne touche a rien d'autre : seulement ces deux dossiers a lui.
 #   Une seule fois par branchement.
 #
@@ -69,10 +70,10 @@ function Invoke-Echange([string]$lettre) {
         Remove-Item $un -ErrorAction Stop
         Write-VolumeCache $lettre
         Start-Sleep -Seconds 1
+        # _CIATMP2 RESTE sur la calc : si on l'enleve, la calc ne voit plus de
+        # changement en debranchant et garde le mode examen (teste sur la vraie
+        # calc). Il est remplace au branchement suivant, jamais empile.
         New-Item -ItemType Directory -Path $deux -ErrorAction Stop | Out-Null
-        Write-VolumeCache $lettre
-        Start-Sleep -Seconds 2
-        Remove-Item $deux -ErrorAction Stop
         Write-VolumeCache $lettre
         return $true
     } catch {
@@ -117,8 +118,8 @@ while ($true) {
                 if (-not $lettre) {
                     Write-Host "      Lecteur introuvable : ouvre l'Explorateur puis rebranche." -ForegroundColor Yellow
                 } elseif (Invoke-Echange $lettre) {
-                    Write-Host "      Echange fait sur ${lettre}: -> mode examen desactive." -ForegroundColor Green
-                    Write-Host "      (La LED doit s'etre eteinte. Sinon : ejecte puis debranche.)"
+                    Write-Host "      Echange fait sur ${lettre}: tu peux debrancher la calc." -ForegroundColor Green
+                    Write-Host "      Le mode examen se desactive au debranchement (la LED s'eteint)."
                     if ($UneFois) { $fini = $true }
                 }
             }
