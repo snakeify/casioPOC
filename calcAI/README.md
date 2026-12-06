@@ -103,6 +103,10 @@ Les consignes de l'IA sont dans `host\system_prompt.md` : modifie ce fichier,
 la question suivante en tient compte, sans relancer le serveur. S'il est absent
 ou vide, le serveur reprend ses consignes par défaut.
 
+Pour lui donner du contexte (un résumé de cours, des notes, des consignes de
+réponse), dépose des `.md` dans `contexte\` : ils sont ajoutés à ses consignes
+et relus avant chaque question. Ils ne sont jamais commités.
+
 Le serveur appelle `claude -p` sans aucun outil (`--tools ""`, pas de MCP). Ce
 que tape la calculatrice ne peut donc rien exécuter sur le PC. La conversation
 continue d'une question à l'autre (`--resume`), et **F5** en démarre une

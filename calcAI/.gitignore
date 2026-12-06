@@ -16,3 +16,7 @@ calc/build-cg/
 
 # Banner texts (injected at every new chat): personal, never in git
 banner/*.txt
+
+# Notes et consignes de l'IA (jamais commitées)
+contexte/*.md
+!contexte/LISEZMOI.md

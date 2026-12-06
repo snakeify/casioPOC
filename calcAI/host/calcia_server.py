@@ -82,6 +82,36 @@ def load_system_prompt() -> str:
         text = ""
     return text or SYSTEM_PROMPT
 
+
+# Background for the AI: every .md of casio_poc/calcAI/contexte (notes, course
+# summary, extra instructions) is added after system_prompt.md, read again
+# before each question like it. Never in git: it stays on this PC.
+CONTEXT_DIR = HERE.parent / "contexte"
+CONTEXT_INTRO = """\
+---
+CONTEXTE DE L'UTILISATEUR
+
+Les fichiers ci-dessous sont ses notes et ses consignes. Sers-t'en en priorite \
+quand la question les concerne. Les contraintes d'ecran du debut restent \
+prioritaires sur tout format demande dans ces fichiers: pas de gras, pas de \
+Markdown, ASCII sans accents, 400 caracteres maximum.
+"""
+
+
+def load_context() -> tuple[str, list[str]]:
+    """The context files, ready to append to the prompt, and their names."""
+    names, parts = [], []
+    for path in sorted(CONTEXT_DIR.glob("*.md")):
+        if path.name.lower() == "lisezmoi.md":
+            continue
+        text = read_text_file(path)
+        if text:
+            names.append(path.name)
+            parts.append(f"### Fichier {path.name}\n\n{text}")
+    if not parts:
+        return "", names
+    return CONTEXT_INTRO + "\n" + "\n\n".join(parts) + "\n", names
+
 # ---------------------------------------------------------------------------
 # Text: Claude's Unicode/Markdown -> plain ASCII for the calculator font
 # ---------------------------------------------------------------------------
@@ -210,6 +240,7 @@ class ClaudeChat:
         self.effort = effort
         self.session_id: str | None = None
         self.model_used: str | None = None
+        self.context_names: list[str] | None = None
         self.proc: subprocess.Popen | None = None
         self.cancelled = False
         # Outside the repository on purpose: inside it, Claude Code would load
@@ -232,7 +263,13 @@ class ClaudeChat:
         prompt = load_system_prompt()
         if prompt is SYSTEM_PROMPT:
             print(f"[IA] {SYSTEM_PROMPT_FILE.name} absent ou vide: consignes par defaut")
-        self.prompt_file.write_text(prompt, encoding="utf-8")
+        context, names = load_context()
+        if names != self.context_names:       # say it only when it changes
+            self.context_names = names
+            print(f"[IA] contexte: {', '.join(names) if names else 'aucun'}"
+                  f" ({len(context)} car.)")
+        self.prompt_file.write_text(prompt + ("\n\n" + context if context else ""),
+                                    encoding="utf-8")
 
     def save_session(self) -> None:
         try:
