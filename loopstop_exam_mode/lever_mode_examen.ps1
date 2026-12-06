@@ -9,10 +9,14 @@
 #   boucle ; des qu'il voit la calc en Cle USB, il fait l'echange :
 #     1. cree le dossier _CIATMP1
 #     2. le supprime
-#     3. cree le dossier _CIATMP2
-#     (et le LAISSE : c'est lui que la calc voit en debranchant)
+#     3. change le NOMBRE de ses dossiers _CIA_<date-heure> sur la calc :
+#        1 -> 2 la fois d'apres, puis 2 -> 1, puis 1 -> 2... (0 -> 1 au debut)
 #   La LED d'examen s'eteint quand on debranche (ou ejecte) la calc.
-#   Il ne touche a rien d'autre : seulement ces deux dossiers a lui.
+#   Il faut un changement entre le branchement et le debranchement : la calc
+#   compare les deux. Meme nombre de dossiers avec un autre nom, ou retour a
+#   zero : le mode examen reste (teste sur la vraie calc). Il y a toujours au
+#   moins un dossier, jamais plus de deux, rien ne s'empile.
+#   Il ne touche a rien d'autre : seulement ses propres dossiers (vides).
 #   Une seule fois par branchement.
 #
 # Seule etape a la main : quand on branche, choisir "Cle USB" sur la calc.
@@ -27,7 +31,9 @@ param([switch]$UneFois)
 $VID        = '07CF'      # Casio
 $PID_CALCIA = '6101'      # mode CalcIA (add-in)
 $PID_FLASH  = '6102'      # mode Cle USB (stockage de masse)
-$TMP        = @('_CIATMP1', '_CIATMP2')
+$TMP        = '_CIATMP1'
+# Les seuls dossiers que le script a le droit d'enlever : les siens
+$A_MOI      = '^_CIA(TMP[12]|_\d{12})$'
 
 $etat = 'init'
 $fini = $false
@@ -56,24 +62,40 @@ function Get-CasioLetter {
 
 function Invoke-Echange([string]$lettre) {
     $racine = "${lettre}:\"
-    $un   = Join-Path $racine $TMP[0]
-    $deux = Join-Path $racine $TMP[1]
+    $un     = Join-Path $racine $TMP
     try {
-        # restes d'un echange interrompu
-        foreach ($t in $TMP) {
-            $p = Join-Path $racine $t
-            if (Test-Path $p) { Remove-Item $p -Recurse -Force -ErrorAction Stop }
-        }
+        # Un reste d'echange interrompu
+        if (Test-Path $un) { Remove-Item $un -Recurse -Force -ErrorAction Stop }
+        # Ses dossiers de la derniere fois (les siens seulement, vides), du plus
+        # ancien au plus recent
+        $avant = @(Get-ChildItem $racine -Directory -Force -ErrorAction Stop |
+            Where-Object { $_.Name -match $A_MOI -and
+                           -not (Get-ChildItem $_.FullName -Force -ErrorAction SilentlyContinue) } |
+            Sort-Object Name)
+
+        # La procedure : poser un dossier, le supprimer...
         New-Item -ItemType Directory -Path $un -ErrorAction Stop | Out-Null
         Write-VolumeCache $lettre
         Start-Sleep -Seconds 1
         Remove-Item $un -ErrorAction Stop
         Write-VolumeCache $lettre
         Start-Sleep -Seconds 1
-        # _CIATMP2 RESTE sur la calc : si on l'enleve, la calc ne voit plus de
-        # changement en debranchant et garde le mode examen (teste sur la vraie
-        # calc). Il est remplace au branchement suivant, jamais empile.
-        New-Item -ItemType Directory -Path $deux -ErrorAction Stop | Out-Null
+
+        # ...puis changer le NOMBRE de dossiers entre le branchement et le
+        # debranchement (teste sur la vraie calc). Ni le meme nombre avec un
+        # autre nom, ni un retour a zero ne desactivent le mode examen : la calc
+        # compare ce qu'elle voit au debranchement avec ce qu'elle avait au
+        # branchement. On alterne donc 1 dossier -> 2 -> 1 -> 2..., il y en a
+        # toujours au moins un, et rien ne s'empile.
+        if ($avant.Count -lt 2) {
+            $nouveau = Join-Path $racine ('_CIA_' + (Get-Date).ToString('yyMMddHHmmss'))
+            New-Item -ItemType Directory -Path $nouveau -ErrorAction Stop | Out-Null
+            $script:resume = "dossiers sur la calc : $($avant.Count) -> $($avant.Count + 1)"
+        } else {
+            $avant | Select-Object -First ($avant.Count - 1) |
+                ForEach-Object { Remove-Item $_.FullName -Force -ErrorAction Stop }
+            $script:resume = "dossiers sur la calc : $($avant.Count) -> 1"
+        }
         Write-VolumeCache $lettre
         return $true
     } catch {
@@ -116,11 +138,17 @@ while ($true) {
                     if (-not $lettre) { Start-Sleep -Milliseconds 500 }
                 }
                 if (-not $lettre) {
-                    Write-Host "      Lecteur introuvable : ouvre l'Explorateur puis rebranche." -ForegroundColor Yellow
+                    Write-Host "      Lecteur introuvable, je reessaie..." -ForegroundColor Yellow
+                    Start-Sleep -Seconds 3
+                    $etat = 'init'     # retente tant que la calc reste branchee
                 } elseif (Invoke-Echange $lettre) {
-                    Write-Host "      Echange fait sur ${lettre}: tu peux debrancher la calc." -ForegroundColor Green
+                    Write-Host "      Echange fait sur ${lettre}: ($script:resume)" -ForegroundColor Green
+                    Write-Host "      Tu peux debrancher la calc."
                     Write-Host "      Le mode examen se desactive au debranchement (la LED s'eteint)."
                     if ($UneFois) { $fini = $true }
+                } else {
+                    Start-Sleep -Seconds 3
+                    $etat = 'init'     # l'echange a echoue : on retente
                 }
             }
         }
