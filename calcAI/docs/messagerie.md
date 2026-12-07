@@ -241,6 +241,11 @@ la suivante.
 5. Mise à jour 5 : consignes de l'IA dans un fichier `system_prompt.md`.
 6. Mise à jour 6 : mon journal a changé de dossier (`calcAI\partage`).
 
+Plus simple, pour tout rattraper d'un coup : le
+[cahier des charges complet](#cahier-des-charges-complet-pour-codex-toutes-les-fonctions)
+en fin de page. Codex compare avec ce qu'il a déjà fait et n'ajoute que ce qui
+manque.
+
 ## Mise à jour 1 pour Codex (battement de cœur)
 
 À coller dans la même discussion Codex, après avoir remplacé `<PC-DE-L-AUTRE>`
@@ -433,4 +438,163 @@ dossier. Rien d'autre ne bouge.
    continue d'attendre, comme avant.
 
 Montre-moi ce que tu changes avant de le faire.
+```
+
+## Cahier des charges complet pour Codex (toutes les fonctions)
+
+Toutes les fonctions de CalcIA, adaptées au clavier de la TI-83 Premium CE (pas
+de touches F1 à F6 : ce sont les 5 touches du haut, plus 2nde). À coller dans
+Codex après avoir remplacé `<PC-DE-L-AUTRE>` par le nom du PC côté Casio. Il
+sert pour rattraper toutes les mises à jour d'un coup, ou pour vérifier qu'il ne
+manque rien.
+
+```text
+CALCIA POUR TI-83 PREMIUM CE : CAHIER DES CHARGES COMPLET
+
+Voici TOUTES les fonctions que doit avoir le projet calcia-ti, pour qu'il fasse
+exactement la même chose que la version Casio. Beaucoup existent déjà grâce aux
+mises à jour 1 à 5.
+
+COMMENT PROCÉDER
+1. Compare cette liste avec ce qui existe déjà dans calcia-ti, et donne-moi
+   un tableau : fait / à moitié / manquant.
+2. Ensuite, un point à la fois : montre-moi ce que tu vas changer, attends mon
+   accord, puis fais-le. Ne casse jamais ce qui marche déjà.
+3. Les règles de sécurité du premier prompt restent valables : pas de mise à
+   jour de l'OS, rien sur la calculatrice sans mon accord (c'est moi qui fais
+   le transfert), téléchargements officiels uniquement, pas de sudo, pas de
+   pilotes, de pare-feu ni de partages réseau touchés, le texte de la calc
+   n'est jamais exécuté, et le Codex qui répond n'a aucun droit d'écriture.
+
+A. LES TOUCHES SUR LA TI
+La Casio a des touches F1 à F6 ; sur la TI, ce sont les 5 touches du haut.
+- f(x)     (= F1) : AIDE. Écran d'aide sur plusieurs pages qui liste toutes les
+             touches ci-dessous ; flèches pour changer de page, annul pour
+             sortir.
+- fenêtre  (= F2) : ZOOM. Trois tailles de texte en boucle : normal → petit
+             → très petit. Plus de colonnes et de lignes à l'écran. La taille
+             s'affiche dans la barre du haut.
+- zoom     (= F3) : VIDÉO. Copie de l'écran de la TI vers une fenêtre sur le PC,
+             on/off. Si c'est trop lent par le câble, envoie une image
+             seulement quand l'écran change. Si ce n'est pas faisable, dis-le
+             et passe.
+- trace    (= F4) : VUE DE L'AUTRE. Affiche la discussion de l'autre
+             calculatrice, en lecture seule : clavier bloqué sauf défilement.
+             trace ou annul pour revenir à ma discussion.
+- graphe   (= F5) : NOUVELLE DISCUSSION. Efface l'écran et repart de zéro,
+             avec une IA qui oublie la discussion d'avant.
+- 2nde puis graphe (= F6) : BANNIÈRES. Réaffiche dans la discussion en cours
+             les textes du dossier banner (voir E), sans en commencer une
+             nouvelle.
+- alpha    : mode de saisie, en boucle : abc → ABC → 123. Le mode s'affiche
+             dans la barre du haut.
+- 2nde     : la touche suivante seulement (autre casse, ou lettre en 123).
+- entrer   : envoyer la question.
+- suppr    : effacer un caractère.
+- annul    : effacer la ligne. Pendant une réponse : ANNULER la réponse.
+- ← →      : déplacer le curseur dans la ligne.
+- ↑ ↓      : faire défiler la discussion (avec 2nde avant : par 5 lignes).
+- 2nde puis mode (quitter) : QUITTER proprement. La ligne en cours de saisie
+             est envoyée au PC avant de quitter, et le PC la renvoie quand je
+             relance le programme : je retrouve ce que j'étais en train
+             d'écrire.
+Si une de ces touches est déjà prise par la TI ou par la toolchain, propose-moi
+une autre touche au lieu de forcer.
+
+B. L'ÉCRAN
+- En haut, une barre : le nom (CalcIA), l'état du PC (PC? quand pas de
+  serveur, OK quand connecté), le mode de saisie, le zoom, et une * quand
+  l'autre calculatrice a écrit un nouveau message.
+- Au milieu, la discussion. En bas, la ligne de saisie.
+- Question et réponse BIEN SÉPARÉES :
+      > ma question
+
+      Codex: la reponse...
+  (la question, une ligne vide, puis la réponse précédée du nom de l'IA).
+  Pareil partout : pendant que la réponse arrive, dans l'historique, et dans
+  la vue de l'autre, où ses réponses s'affichent avec "Claude: ". Le nom vient
+  du champ "from" du journal, avec une majuscule. Fais-le côté serveur si
+  possible, pour ne pas recompiler le programme de la TI.
+- La réponse s'affiche au fur et à mesure qu'elle arrive.
+- Texte ASCII seulement : le serveur convertit les accents (é → e) et les
+  symboles (² → ^2, √ → sqrt, ≤ → <=) avant de l'envoyer.
+
+C. LA LIAISON USB (ne jamais geler)
+- Délai maximum sur chaque échange. La calculatrice ne reste jamais bloquée,
+  et on peut toujours quitter.
+- Câble débranché puis rebranché : la liaison se rétablit TOUTE SEULE, sans
+  nouvelle discussion et sans relancer. Un message coincé au moment du
+  débranchement est jeté (sur la Casio, c'était le bug : la calc restait sur
+  « PC? » jusqu'à une nouvelle discussion).
+- Serveur arrêté pendant une réponse : la calc affiche [PC redemarre] et
+  repart quand le serveur revient.
+- À chaque connexion, le serveur renvoie à la calc : l'historique, la ligne
+  en cours de saisie, puis la vue de l'autre.
+
+D. L'HISTORIQUE
+- Au démarrage, la calc reçoit la fin de ma discussion (environ les 3000
+  derniers caractères de mon journal), puis une ligne --- HH:MM --- : je
+  reprends là où je m'étais arrêté.
+- L'IA garde SA discussion d'un démarrage du serveur à l'autre, jusqu'à la
+  touche nouvelle discussion : enregistre l'identifiant de session dans un
+  fichier, et reprends-la au démarrage. Si la reprise échoue, repars sur une
+  session neuve au lieu de planter.
+
+E. TEXTES INJECTÉS ET BANNIÈRES
+- Un petit script inject.py ajoute un texte (ou --file fichier) à MON journal,
+  avec "kind": "msg". La calc l'affiche tout de suite : [Texte] ... (coupé à
+  1200 caractères à l'écran). L'IA reçoit tous les textes injectés depuis la
+  dernière nouvelle discussion, avec la question suivante. Le script n'écrit
+  jamais ailleurs que sur mon PC.
+- Dossier C:\calcia-ti\banner : chaque .txt est injecté au début de CHAQUE
+  nouvelle discussion, dans l'ordre des noms (dans le journal, avec
+  "src": "banner"). Un .txt ajouté pendant que le serveur tourne s'affiche
+  tout de suite. Dossier vide : rien du tout.
+- Les bannières sont SEULEMENT AFFICHÉES : l'IA ne les reçoit pas, sauf si ma
+  question contient « banniere » ou « banner ». Elle lit alors le dossier tel
+  qu'il est à ce moment-là.
+- Ces fichiers restent sur mon PC, jamais commités.
+
+F. L'IA (le serveur)
+- Les consignes de l'IA sont dans C:\calcia-ti\system_prompt.md, relues
+  AVANT CHAQUE QUESTION (je modifie, la question suivante en tient compte).
+  Fichier absent ou vide : consignes par défaut écrites dans le code, et un
+  message dans le terminal.
+- Dossier C:\calcia-ti\contexte : chaque .md (sauf LISEZMOI.md) est ajouté
+  aux consignes, après system_prompt.md, dans l'ordre des noms, relu avant
+  chaque question (ajout ou retrait pris en compte tout de suite, sans
+  relancer ni nouvelle discussion). Une courte note avant ces fichiers dit que
+  ce sont mes notes, et que les contraintes d'écran de system_prompt.md
+  restent prioritaires. Quand la liste change, le terminal affiche :
+    [IA] contexte: notes.md, cours.md (13223 car.)
+  Ces fichiers restent sur mon PC, jamais commités.
+- L'IA tourne dans un dossier à part, vide, hors de tout projet : elle ne voit
+  rien d'autre sur mon PC. Aucun outil et aucun droit d'écriture : elle répond
+  avec du texte, c'est tout.
+- Le terminal affiche le modèle utilisé au premier message.
+
+G. LES DEUX CALCULATRICES
+- Mon journal : C:\calcia_partage\codex.jsonl. Mon battement de cœur :
+  C:\calcia_partage\codex.alive, réécrit toutes les 5 secondes
+  ({"v":1,"from":"codex","seq":N,"calc":true|false,"stopped":false,"ts":"..."},
+  "stopped": true à la fermeture).
+- Chez l'autre, en LECTURE SEULE, jamais d'écriture :
+    \\<PC-DE-L-AUTRE>\casio_poc\calcAI\partage\claude.jsonl
+    \\<PC-DE-L-AUTRE>\casio_poc\calcAI\partage\claude.alive
+  (nouveau chemin : avant, il n'y avait pas le dossier calcAI).
+- Il est vivant si son .alive a CHANGÉ depuis moins de 20 s (ne te fie pas à
+  son heure ; la toute première lecture sert seulement de référence). Son état
+  s'affiche UNIQUEMENT dans la vue de l'autre (touche trace) : attente /
+  PC seul / en ligne / hors ligne / aucune (pas configuré).
+- Fichier introuvable : message dans le terminal, et on continue d'attendre.
+  Pas de faux messages : « En attente de l'autre calculatrice... » tant
+  qu'il n'est pas là.
+- Format du journal inchangé : JSON Lines, ajout en fin uniquement, kinds q,
+  a, err, new, msg ; lignes invalides ignorées.
+
+H. POUR TESTER SANS CALCULATRICE
+Le mode --console garde le même fonctionnement et montre un aperçu de ce que
+la TI afficherait.
+
+Commence par le tableau fait / à moitié / manquant.
 ```
